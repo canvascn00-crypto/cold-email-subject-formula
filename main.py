@@ -1,27 +1,22 @@
-#!/usr/bin/env python3
-"""Cold Email Subject Line Formula — write the entry to /output/entry.txt.
-
-Deterministic, standard-library only, no network access. The entry is
-UTF-8, 2 line(s), within the 1-280 character gate and
-the 39-word limit.
-"""
+"""Write the cold-email subject-line formula entry to /output/entry.txt."""
 
 import os
 from pathlib import Path
 
-TEXT = 'Formula: {Name} — {specific detail}: one fix for {metric}, no {big change}\nExample: Maya — checkout forces signup first: one fix for drop-off, no redesign'
+TEXT = (
+    "Formula: {Name} — {specific detail}: one fix for {metric}, no {big change}\n"
+    "Example: Maya — checkout forces signup first: one fix for drop-off, no redesign"
+)
 
 
 def main() -> None:
-    assert 1 <= len(TEXT) <= 280
-    assert len(TEXT.split()) <= 39
+    # Gate: at most 280 characters and fewer than 40 words, two lines.
     assert TEXT.count("\n") == 1
+    assert len(TEXT) <= 280, len(TEXT)
+    assert len(TEXT.split()) < 40, len(TEXT.split())
     output = Path("/output/entry.txt")
     output.parent.mkdir(parents=True, exist_ok=True)
-    with output.open("w", encoding="utf-8", newline="\n") as fh:
-        fh.write(TEXT + "\n")
-        fh.flush()
-        os.fsync(fh.fileno())
+    output.write_text(TEXT + "\n", encoding="utf-8")
     os.chmod(output, 0o644)
 
 
